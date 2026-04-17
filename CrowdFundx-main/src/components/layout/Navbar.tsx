@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Menu, Rocket, X, LogOut, Heart } from "lucide-react";
+import { Menu, Rocket, X, LogOut, Heart, Trophy } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { avatarSrc } from "@/lib/avatar";
@@ -31,6 +31,13 @@ export default function Navbar() {
             </Link>
             <Link href="/creators" className="text-sm font-bold uppercase tracking-widest text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-[#00FFB2] transition-colors">
               Explore Creators
+            </Link>
+            <Link
+              href="/leaderboard"
+              className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-gray-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
+            >
+              <Trophy className="w-4 h-4" />
+              Leaderboard
             </Link>
             {user && (
               <Link href="/favorites" className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-gray-600 dark:text-gray-400 hover:text-pink-600 dark:hover:text-[#FF2D55] transition-colors">
@@ -103,6 +110,14 @@ export default function Navbar() {
           </Link>
           <Link href="/creators" onClick={() => setIsOpen(false)} className="block w-full text-left text-base font-bold uppercase tracking-widest text-indigo-600 dark:text-[#00FFB2] py-2 px-2 border-b border-gray-100 dark:border-white/5">
             Explore Creators
+          </Link>
+          <Link
+            href="/leaderboard"
+            onClick={() => setIsOpen(false)}
+            className="flex items-center gap-2 w-full text-left text-base font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400 py-2 px-2 border-b border-gray-100 dark:border-white/5"
+          >
+            <Trophy className="w-5 h-5" />
+            Leaderboard
           </Link>
           {user && (
             <Link href="/favorites" onClick={() => setIsOpen(false)} className="block w-full text-left text-base font-bold uppercase tracking-widest text-pink-600 dark:text-[#FF2D55] py-2 px-2 border-b border-gray-100 dark:border-white/5 flex items-center gap-2">
