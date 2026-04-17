@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+/* Dark variant never matches — app stays light; `dark:` utilities are inert */
+@custom-variant dark (&:not(*));
+
+:root {
+  --background: #ffffff;
+  --foreground: #09090b;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
