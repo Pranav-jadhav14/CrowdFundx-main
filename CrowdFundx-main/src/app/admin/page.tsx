@@ -8,15 +8,13 @@ import {
   Loader2, 
   Users, 
   TrendingUp, 
-  ShieldAlert, 
   DollarSign, 
   UserCheck, 
   MoreHorizontal,
   LayoutDashboard,
   LogOut,
   ShieldCheck as ShieldVerified,
-  AlertTriangle,
-  Globe
+  AlertTriangle
 } from "lucide-react";
 
 // Brand-accurate SVG Icons
@@ -46,14 +44,12 @@ const LinkedinIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 import { motion } from "framer-motion";
-import Link from "next/link";
 
 export default function AdminDashboard() {
   const router = useRouter();
   const { user, loading: authLoading, logout } = useAuth();
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("overview"); // "overview", "content", "reports"
 
   useEffect(() => {
     if (!authLoading && (!user || user.role !== "admin")) {
@@ -113,24 +109,9 @@ export default function AdminDashboard() {
       {/* Sidebar Placeholder (Built inline for single-page dashboard) */}
       <aside className="w-64 bg-white dark:bg-[#121620] border-r border-gray-200 dark:border-white/5 hidden lg:flex flex-col p-6 pt-32">
         <div className="space-y-4">
-          <button 
-            onClick={() => setActiveTab("overview")}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all ${activeTab === "overview" ? "bg-indigo-50 dark:bg-[#00FFB2]/10 text-indigo-600 dark:text-[#00FFB2]" : "text-gray-500 hover:bg-gray-100 dark:hover:bg-white/5"}`}
-          >
-            <LayoutDashboard className="w-4 h-4" /> Overview
-          </button>
-          <button 
-            onClick={() => setActiveTab("content")}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all ${activeTab === "content" ? "bg-indigo-50 dark:bg-[#00FFB2]/10 text-indigo-600 dark:text-[#00FFB2]" : "text-gray-500 hover:bg-gray-100 dark:hover:bg-white/5"}`}
-          >
-            <Users className="w-4 h-4" /> Content Mod
-          </button>
-          <button 
-            onClick={() => setActiveTab("reports")}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all ${activeTab === "reports" ? "bg-indigo-50 dark:bg-[#00FFB2]/10 text-indigo-600 dark:text-[#00FFB2]" : "text-gray-500 hover:bg-gray-100 dark:hover:bg-white/5"}`}
-          >
-            <ShieldAlert className="w-4 h-4" /> Reports
-          </button>
+          <div className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-black text-xs uppercase tracking-widest bg-indigo-50 dark:bg-[#00FFB2]/10 text-indigo-600 dark:text-[#00FFB2]">
+            <LayoutDashboard className="w-4 h-4 shrink-0" /> Overview
+          </div>
         </div>
         <div className="mt-auto">
           <button 
@@ -157,8 +138,7 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          {activeTab === "overview" && (
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
               {/* Stats Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
                 <div className="bg-white dark:bg-[#121620] p-8 rounded-[40px] border border-gray-200 dark:border-white/10 shadow-sm relative overflow-hidden group">
@@ -282,28 +262,7 @@ export default function AdminDashboard() {
                    </table>
                 </div>
               </section>
-            </motion.div>
-          )}
-
-          {activeTab === "content" && (
-            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="py-20 text-center">
-               <div className="w-20 h-20 bg-indigo-50 dark:bg-[#00FFB2]/10 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <LayoutDashboard className="w-10 h-10 text-indigo-600 dark:text-[#00FFB2]" />
-               </div>
-               <h2 className="text-2xl font-black text-gray-900 dark:text-white uppercase italic tracking-tight mb-4">Content Moderation Queue</h2>
-               <p className="text-gray-500 max-w-md mx-auto font-medium">No projects currently require review. All creator content is meeting platform guidelines.</p>
-            </motion.div>
-          )}
-
-          {activeTab === "reports" && (
-            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="py-20 text-center">
-               <div className="w-20 h-20 bg-red-50 dark:bg-red-900/10 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <ShieldAlert className="w-10 h-10 text-red-600" />
-               </div>
-               <h2 className="text-2xl font-black text-gray-900 dark:text-white uppercase italic tracking-tight mb-4">System Alerts & Reports</h2>
-               <p className="text-gray-500 max-w-md mx-auto font-medium">You're all caught up! There are 0 active reports from supporters at this time.</p>
-            </motion.div>
-          )}
+          </motion.div>
         </div>
       </main>
     </div>
