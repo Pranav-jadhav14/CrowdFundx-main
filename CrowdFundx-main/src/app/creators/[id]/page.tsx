@@ -81,6 +81,15 @@ type Creator = {
   isVerified?: boolean;
 };
 
+function getRemainingToGoalUsd(item: {
+  fundingGoal?: number;
+  raised?: number;
+}): number {
+  const goal = Number(item.fundingGoal) || 0;
+  const raised = Number(item.raised) || 0;
+  return Math.round(Math.max(0, goal - raised) * 100) / 100;
+}
+
 const CategoryIcons: Record<string, any> = {
   Gaming: Gamepad2,
   Video: Video,
@@ -161,7 +170,13 @@ export default function CreatorDetailPage() {
       router.push("/login");
       return;
     }
+    const remaining = getRemainingToGoalUsd(item);
+    if (remaining <= 0) {
+      toast.error("This goal is already fully funded.");
+      return;
+    }
     setSelectedContent(item);
+    setFundAmount((prev) => Math.min(prev, remaining));
     setIsCheckoutOpen(true);
   };
 
@@ -193,7 +208,14 @@ export default function CreatorDetailPage() {
           return { ...prev, upcomingContent: updatedRoadmap };
         });
       } else {
-        toast.error("Funding failed. Please try again.");
+        let message = "Funding failed. Please try again.";
+        try {
+          const data = await res.json();
+          if (typeof data?.error === "string") message = data.error;
+        } catch {
+          /* ignore */
+        }
+        toast.error(message);
       }
     } catch (err) {
       console.error("Funding failed", err);
@@ -445,23 +467,31 @@ export default function CreatorDetailPage() {
                                  <div className="bg-gray-50 dark:bg-black p-4 rounded-2xl border border-gray-100 dark:border-white/5">
                                     <p className="text-[10px] font-black uppercase text-gray-400 mb-3 text-center">Support Amount</p>
                                     <div className="flex justify-center gap-2 mb-4">
-                                       {[5, 10, 25, 50].map(amt => (
+                                       {[5, 10, 25, 50].map(amt => {
+                                          const remaining = getRemainingToGoalUsd(item);
+                                          const effectiveAmt = Math.min(amt, remaining);
+                                          const disabled = remaining <= 0;
+                                          return (
                                           <button 
                                             key={amt}
-                                            onClick={() => setFundAmount(amt)}
+                                            type="button"
+                                            disabled={disabled}
+                                            onClick={() => setFundAmount(effectiveAmt)}
                                             className={`w-10 h-10 rounded-lg text-[10px] font-black transition-all border ${
-                                              fundAmount === amt ? "bg-indigo-600 text-white border-indigo-600" : "bg-white dark:bg-white/5 text-gray-500 border-gray-200 dark:border-white/10"
-                                            }`}
+                                              fundAmount === effectiveAmt ? "bg-indigo-600 text-white border-indigo-600" : "bg-white dark:bg-white/5 text-gray-500 border-gray-200 dark:border-white/10"
+                                            } ${disabled ? "opacity-40 pointer-events-none" : ""}`}
                                           >
                                              ${amt}
                                           </button>
-                                       ))}
+                                       );})}
                                     </div>
                                     <button 
+                                      type="button"
+                                      disabled={getRemainingToGoalUsd(item) <= 0}
                                       onClick={() => initiateFunding(item)}
-                                      className="w-full py-4 rounded-xl bg-gray-900 dark:bg-white/10 hover:bg-indigo-600 dark:hover:bg-[#00FFB2] text-white dark:text-white dark:hover:text-black font-black text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2"
+                                      className="w-full py-4 rounded-xl bg-gray-900 dark:bg-white/10 hover:bg-indigo-600 dark:hover:bg-[#00FFB2] text-white dark:text-white dark:hover:text-black font-black text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none"
                                     >
-                                       Fuel This Idea
+                                       {getRemainingToGoalUsd(item) <= 0 ? "Goal met" : "Fuel This Idea"}
                                        <ChevronRight className="w-4 h-4" />
                                     </button>
                                  </div>
@@ -486,6 +516,11 @@ export default function CreatorDetailPage() {
                 onAmountChange={setFundAmount}
                 itemName={selectedContent?.title || "Upcoming Content"}
                 creatorName={creator.name}
+                maxContributionUsd={
+                  selectedContent
+                    ? getRemainingToGoalUsd(selectedContent)
+                    : undefined
+                }
               />
            </div>
 

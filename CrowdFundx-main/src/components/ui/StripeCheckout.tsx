@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import {
   CreditCard,
   Lock,
@@ -38,9 +38,15 @@ interface StripeCheckoutProps {
   onAmountChange?: (amount: number) => void;
   itemName: string;
   creatorName: string;
+  /** Remaining USD needed for this roadmap goal; caps what the supporter can pay. */
+  maxContributionUsd?: number;
 }
 
 type PayMethod = "card" | "apple" | "google";
+
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
 
 export default function StripeCheckout({
   isOpen,
@@ -50,6 +56,7 @@ export default function StripeCheckout({
   onAmountChange,
   itemName,
   creatorName,
+  maxContributionUsd,
 }: StripeCheckoutProps) {
   const [payMethod, setPayMethod] = useState<PayMethod>("card");
   const [cardNumber, setCardNumber] = useState("");
@@ -61,10 +68,30 @@ export default function StripeCheckout({
   const [isDone, setIsDone] = useState(false);
   const [walletHint, setWalletHint] = useState<string | null>(null);
 
-  const clampAmount = useCallback((n: number) => {
-    if (Number.isNaN(n)) return MIN_AMOUNT;
-    return Math.min(MAX_AMOUNT, Math.max(MIN_AMOUNT, Math.round(n * 100) / 100));
-  }, []);
+  const effectiveMax = useMemo(() => {
+    if (maxContributionUsd === undefined) return MAX_AMOUNT;
+    const cap = round2(maxContributionUsd);
+    return Math.min(MAX_AMOUNT, Math.max(0, cap));
+  }, [maxContributionUsd]);
+
+  const minCheckout = useMemo(() => {
+    if (maxContributionUsd === undefined) return MIN_AMOUNT;
+    const cap = round2(maxContributionUsd);
+    if (cap <= 0) return MIN_AMOUNT;
+    if (cap < MIN_AMOUNT) return cap;
+    return MIN_AMOUNT;
+  }, [maxContributionUsd]);
+
+  const canPayThisGoal = effectiveMax >= minCheckout && effectiveMax > 0;
+
+  const clampAmount = useCallback(
+    (n: number) => {
+      if (Number.isNaN(n)) return minCheckout;
+      const v = round2(n);
+      return Math.min(effectiveMax, Math.max(minCheckout, v));
+    },
+    [effectiveMax, minCheckout]
+  );
 
   useEffect(() => {
     if (!isOpen) {
@@ -101,9 +128,15 @@ export default function StripeCheckout({
   const handleWalletPay = (label: string) => {
     setCardError(null);
     setAmountError(null);
+    if (!canPayThisGoal) {
+      setAmountError(
+        "This goal is already fully funded — no further amount is accepted."
+      );
+      return;
+    }
     const amt = clampAmount(amount);
-    if (amt < MIN_AMOUNT) {
-      setAmountError(`Enter at least $${MIN_AMOUNT}`);
+    if (amt < minCheckout) {
+      setAmountError(`Enter at least $${minCheckout}`);
       return;
     }
     setWalletHint(`${label}…`);
@@ -142,10 +175,18 @@ export default function StripeCheckout({
 
   const handleCardPay = () => {
     setAmountError(null);
-    const amt = clampAmount(amount);
-    if (amt < MIN_AMOUNT || amt > MAX_AMOUNT) {
+    if (!canPayThisGoal) {
       setAmountError(
-        `Amount must be between $${MIN_AMOUNT} and $${MAX_AMOUNT.toLocaleString()}.`
+        "This goal is already fully funded — no further amount is accepted."
+      );
+      return;
+    }
+    const amt = clampAmount(amount);
+    if (amt < minCheckout || amt > effectiveMax) {
+      setAmountError(
+        maxContributionUsd !== undefined
+          ? `For this goal you can only contribute up to $${effectiveMax.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (still needed for this goal).`
+          : `Amount must be between $${MIN_AMOUNT} and $${MAX_AMOUNT.toLocaleString()}.`
       );
       return;
     }
@@ -170,6 +211,7 @@ export default function StripeCheckout({
 
   const canClickPay = () => {
     if (isProcessing || isDone) return false;
+    if (!canPayThisGoal) return false;
     return true;
   };
 
@@ -187,7 +229,7 @@ export default function StripeCheckout({
     setAmountError(null);
     const n = parseFloat(raw);
     if (raw === "" || raw === ".") {
-      onAmountChange?.(MIN_AMOUNT);
+      onAmountChange?.(minCheckout);
       return;
     }
     if (Number.isNaN(n)) return;
@@ -269,17 +311,33 @@ export default function StripeCheckout({
                       <input
                         id="checkout-amount"
                         type="number"
-                        min={MIN_AMOUNT}
-                        max={MAX_AMOUNT}
-                        step="1"
-                        value={Number.isFinite(amount) ? amount : MIN_AMOUNT}
+                        min={minCheckout}
+                        max={effectiveMax}
+                        step="0.01"
+                        value={Number.isFinite(amount) ? amount : minCheckout}
                         onChange={(e) => onAmountInput(e.target.value)}
                         className="flex-1 text-3xl sm:text-4xl font-black text-gray-900 dark:text-white bg-transparent border-none outline-none focus:ring-0 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                       />
                     </div>
                     <p className="text-[10px] text-gray-400 mt-2">
-                      Min ${MIN_AMOUNT} · max ${MAX_AMOUNT.toLocaleString()} · preset
-                      chips on the page still update this.
+                      {maxContributionUsd !== undefined ? (
+                        <>
+                          This goal still needs up to{" "}
+                          <span className="font-black text-indigo-600 dark:text-[#00FFB2]">
+                            $
+                            {effectiveMax.toLocaleString("en-US", {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}
+                          </span>
+                          . You cannot pay more than that.
+                        </>
+                      ) : (
+                        <>
+                          Min ${MIN_AMOUNT} · max ${MAX_AMOUNT.toLocaleString()} · preset
+                          chips on the page still update this.
+                        </>
+                      )}
                     </p>
                     {amountError && (
                       <p className="text-xs text-red-500 font-semibold mt-2">

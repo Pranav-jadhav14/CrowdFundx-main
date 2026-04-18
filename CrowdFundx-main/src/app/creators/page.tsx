@@ -64,16 +64,18 @@ export default function CreatorsPage() {
       try {
         const [creatorsRes, discoveryRes] = await Promise.all([
           fetch("/api/creators"),
-          fetch("/api/creators/discovery")
+          fetch("/api/discovery"),
         ]);
-        
-        const creatorsData = await creatorsRes.json();
-        const discoveryData = await discoveryRes.json();
 
-        if (creatorsRes.ok) setCreators(creatorsData.creators);
+        if (creatorsRes.ok) {
+          const creatorsData = await creatorsRes.json();
+          setCreators(creatorsData.creators);
+        }
+
         if (discoveryRes.ok) {
-          setTrending(discoveryData.trending);
-          setRecommended(discoveryData.recommended);
+          const discoveryData = await discoveryRes.json();
+          setTrending(discoveryData.trending ?? []);
+          setRecommended(discoveryData.recommended ?? []);
         }
       } catch (err) {
         console.error("Failed to fetch page data", err);

@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const resetOk = searchParams.get("reset") === "success";
   const { login } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -51,6 +53,12 @@ export default function LoginPage() {
           Log in to your CrowdFundx account.
         </p>
 
+        {resetOk && (
+          <div className="mb-6 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 p-3 rounded-lg text-sm font-medium">
+            Password updated. You can sign in with your new password.
+          </div>
+        )}
+
         {error && (
           <div className="mb-6 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 p-3 rounded-lg text-sm font-medium">
             {error}
@@ -73,7 +81,7 @@ export default function LoginPage() {
           <div>
             <div className="flex justify-between items-center mb-2">
               <label className="block text-sm font-medium">Password</label>
-              <a href="#" className="text-xs text-indigo-600 dark:text-[#00FFB2] hover:underline">Forgot password?</a>
+              <Link href="/forgot-password" className="text-xs text-indigo-600 dark:text-[#00FFB2] hover:underline">Forgot password?</Link>
             </div>
             <input
               type="password"
@@ -103,5 +111,19 @@ export default function LoginPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[calc(100vh-64px)] items-center justify-center p-4">
+          <Loader2 className="w-10 h-10 animate-spin text-indigo-600 dark:text-[#00FFB2]" />
+        </div>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }

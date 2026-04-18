@@ -19,6 +19,14 @@ const UserSchema = new Schema({
     required: [true, "Password is required"],
     select: false,
   },
+  passwordResetTokenHash: {
+    type: String,
+    select: false,
+  },
+  passwordResetExpires: {
+    type: Date,
+    select: false,
+  },
   image: {
     type: String,
   },
