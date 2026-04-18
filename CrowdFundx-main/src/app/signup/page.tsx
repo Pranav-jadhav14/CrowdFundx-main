@@ -99,7 +99,7 @@ export default function SignupPage() {
 
           <div>
             <label className="block text-sm font-medium mb-3">I want to...</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 gap-3">
               <label className={`cursor-pointer border rounded-xl p-3 text-center transition-all ${formData.role === "supporter" ? "border-indigo-600 dark:border-[#00FFB2] bg-indigo-50 dark:bg-[#00FFB2]/10 ring-1 ring-indigo-600 dark:ring-[#00FFB2]" : "border-gray-200 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/20"}`}>
                 <input
                   type="radio"
@@ -120,17 +120,6 @@ export default function SignupPage() {
                   onChange={() => setFormData({ ...formData, role: "creator" })}
                 />
                 <div className="font-bold mb-1 text-xs">Creator</div>
-              </label>
-
-              <label className={`cursor-pointer border rounded-xl p-3 text-center transition-all ${formData.role === "admin" ? "border-red-600 dark:border-red-400 bg-red-50 dark:bg-red-900/10 ring-1 ring-red-600 dark:ring-red-400" : "border-gray-200 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/20"}`}>
-                <input
-                  type="radio"
-                  className="hidden"
-                  value="admin"
-                  checked={formData.role === "admin"}
-                  onChange={() => setFormData({ ...formData, role: "admin" })}
-                />
-                <div className="font-bold mb-1 text-xs">Admin</div>
               </label>
             </div>
           </div>

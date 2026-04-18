@@ -14,7 +14,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    if (!["creator", "supporter", "admin"].includes(role)) {
+    if (!["creator", "supporter"].includes(role)) {
       return NextResponse.json({ error: "Invalid role selected" }, { status: 400 });
     }
 
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
       name,
       email,
       password: hashedPassword,
-      role, // admin role is set manually in the db, so users can only choose creator or supporter
+      role,
     });
 
     const token = jwt.sign(
